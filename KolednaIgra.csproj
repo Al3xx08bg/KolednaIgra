@@ -1,0 +1,18 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>e7efff30-220d-4bc0-a94b-7af41f432994</UserSecretsId>
+  </PropertyGroup>
+
+  <!-- Local test database and dev files must never be published to the server. -->
+  <ItemGroup>
+    <Content Remove="App_Data\**" />
+    <None Remove="App_Data\**" />
+    <Content Remove=".claude\**" />
+    <None Remove=".claude\**" />
+  </ItemGroup>
+
+</Project>
