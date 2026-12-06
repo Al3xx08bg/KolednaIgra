@@ -1,0 +1,137 @@
+﻿@page
+@model IndexModel
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+    <meta name="theme-color" content="#0b3d91" />
+    <title>Коледна Игра</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&display=swap&subset=cyrillic" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/game.css" asp-append-version="true" />
+</head>
+<body class="bg-snow">
+    <canvas id="snow"></canvas>
+
+    <!-- ================= AUTH ================= -->
+    <section id="auth" class="screen">
+        <div class="auth-wrap">
+            <div class="logo">
+                <div class="logo-tree">🎄</div>
+                <h1 class="logo-text" data-i18n="app.title">Коледна Игра</h1>
+                <div class="logo-sub" data-i18n="app.subtitle"></div>
+            </div>
+            <div class="panel auth-card">
+                <div class="seg">
+                    <button type="button" class="seg-btn active" data-auth-tab="login" data-i18n="auth.login"></button>
+                    <button type="button" class="seg-btn" data-auth-tab="register" data-i18n="auth.register"></button>
+                </div>
+                <form id="auth-form" autocomplete="on">
+                    <label class="field">
+                        <span data-i18n="auth.username"></span>
+                        <input id="auth-user" maxlength="16" autocomplete="username" required />
+                    </label>
+                    <label class="field">
+                        <span data-i18n="auth.password"></span>
+                        <input id="auth-pass" type="password" maxlength="64" autocomplete="current-password" required />
+                    </label>
+                    <label class="field" id="auth-pass2-wrap" hidden>
+                        <span data-i18n="auth.password2"></span>
+                        <input id="auth-pass2" type="password" maxlength="64" autocomplete="new-password" />
+                    </label>
+                    <div class="hint" id="auth-hint" hidden data-i18n="auth.hint"></div>
+                    <div id="auth-error" class="form-error"></div>
+                    <button type="submit" class="btn3d btn-yellow btn-big w100" id="auth-submit" data-i18n="auth.login"></button>
+                </form>
+            </div>
+            <div class="lang-row" id="auth-lang"></div>
+        </div>
+    </section>
+
+    <!-- ================= LOBBY ================= -->
+    <section id="lobby" class="screen hidden">
+        <header class="top-bar">
+            <div class="top-left">
+                <button id="menu-toggle" class="btn3d btn-blue icon-btn" data-i18n-title="menu.open">
+                    <span class="burger"><i></i><i></i><i></i></span>
+                    <span class="badge hidden" id="menu-badge"></span>
+                </button>
+                <button id="player-badge" class="player-badge"></button>
+            </div>
+            <div class="countdown" id="countdown"></div>
+            <div class="currencies">
+                <div class="cur cur-trophy" data-i18n-title="profile.trophies"><span class="cur-ico">🏆</span><b id="trophies">0</b></div>
+                <div class="cur cur-coins" data-i18n-title="wallet.coins"><span class="cur-ico"><i class="coin"></i></span><b id="coins">0</b></div>
+                <div class="cur cur-gems" data-i18n-title="wallet.gems"><span class="cur-ico">💎</span><b id="gems">0</b><button class="cur-plus" id="buy-gems-btn">+</button></div>
+            </div>
+        </header>
+
+        <nav class="side-buttons">
+            <button class="round-btn" data-open-tab="friends"><span>👥</span><em data-i18n="menu.friends"></em><b class="badge hidden" id="friends-badge"></b></button>
+            <button class="round-btn" data-open-tab="chat"><span>💬</span><em data-i18n="menu.chat"></em><b class="badge hidden" id="chat-badge"></b></button>
+            <button class="round-btn" data-open-tab="groups"><span>🏠</span><em data-i18n="menu.groups"></em></button>
+            <button class="round-btn" id="leaderboard-btn"><span>🏆</span><em data-i18n="lb.title"></em></button>
+            <button class="round-btn" id="daily-btn"><span>🎁</span><em data-i18n="daily.short"></em><b class="badge hidden" id="daily-badge">!</b></button>
+        </nav>
+
+        <main class="stage">
+            <div class="stage-title" id="stage-title"></div>
+            <div class="stage-name" id="stage-name"></div>
+            <div class="hero" id="hero"></div>
+            <div class="podium"></div>
+        </main>
+
+        <div class="play-zone">
+            <button class="mode-card" id="mode-card"></button>
+            <div class="play-row">
+                <button class="btn3d btn-blue btn-friend" id="play-friend-btn"><span>👥</span><span data-i18n="play.withFriend"></span><small>+15%</small></button>
+                <button class="btn3d btn-yellow btn-play" id="play-btn" data-i18n="play.play"></button>
+            </div>
+        </div>
+
+        <button id="shop-btn" class="shop-btn">
+            <span class="shop-ico">🛒</span>
+            <span class="shop-txt"><b data-i18n="shop.title"></b><small data-i18n="shop.sub"></small></span>
+            <span class="shop-new" data-i18n="shop.new"></span>
+        </button>
+    </section>
+
+    <!-- ================= SIDE PANEL ================= -->
+    <div id="side-overlay" class="hidden"></div>
+    <aside id="side-panel" aria-hidden="true">
+        <div class="side-head">
+            <div class="side-tabs" id="side-tabs"></div>
+            <button class="btn3d btn-red icon-btn sm" id="side-close">✕</button>
+        </div>
+        <div class="side-content" id="side-content"></div>
+    </aside>
+
+    <!-- ================= GAME ================= -->
+    <section id="game-screen" class="screen hidden">
+        <div class="game-hud">
+            <button class="btn3d btn-red icon-btn sm" id="game-exit">✕</button>
+            <div class="hud-title" id="hud-title"></div>
+            <div class="hud-box"><small data-i18n="hud.score"></small><b id="hud-score">0</b></div>
+            <div class="hud-box" id="hud-timer-box"><small data-i18n="hud.time"></small><b id="hud-timer">-</b></div>
+            <div class="hud-box hud-info" id="hud-info-box"><b id="hud-info"></b></div>
+            <div class="hud-opp hidden" id="hud-opp"></div>
+        </div>
+        <div id="game-area"></div>
+        <div id="game-overlay" class="game-overlay hidden"></div>
+    </section>
+
+    <div id="modal-root"></div>
+    <div id="toasts"></div>
+
+    <script src="~/js/i18n.js" asp-append-version="true"></script>
+    <script src="~/js/audio.js" asp-append-version="true"></script>
+    <script src="~/js/games.js" asp-append-version="true"></script>
+    <script src="~/js/app.js" asp-append-version="true"></script>
+</body>
+</html>
