@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "koledna",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": ["run", "--project", "C:\\Users\\AlexPC\\Desktop\\KolednaIgra\\KolednaIgra.csproj", "--launch-profile", "http"],
+      "port": 5104
+    }
+  ]
+}
