@@ -1,4 +1,4 @@
-# 🎄 Коледна Игра
+﻿# 🎄 Коледна Игра
 
 Коледно уеб приложение с мини игри, приятели, чат, групи, магазин и multiplayer в реално време.
 ASP.NET Core (.NET 10) + чист HTML/CSS/JS. Не са нужни външни пакети.
@@ -62,6 +62,9 @@ ASP.NET Core (.NET 10) + чист HTML/CSS/JS. Не са нужни външни
 - `wwwroot/js/` — `i18n.js` (преводи), `audio.js` (синтезирана музика/звуци), `games.js` (игрите), `app.js` (логика)
 
 ## Качване онлайн (Azure App Service)
+> **Препоръчано:** автоматично публикуване от GitHub при всяко качване в `main` — виж [DEPLOY.md](DEPLOY.md).
+> Долните стъпки са ръчният вариант от Visual Studio.
+
 1. Visual Studio → десен бутон на проекта → **Publish** → **Azure** → **Azure App Service (Windows)** → **Create new** (регион West Europe) → **Publish**.
 2. Azure Portal → App Service → **Configuration**:
    - General settings → **Web sockets: On**

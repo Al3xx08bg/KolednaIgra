@@ -1,0 +1,78 @@
+# Builds the game on every push / pull request and publishes it to Azure App Service on every push to main.
+# One-time setup (see DEPLOY.md):
+#   - repository variable  AZURE_WEBAPP_NAME             = the App Service name (e.g. koledna-igra)
+#   - repository secret    AZURE_WEBAPP_PUBLISH_PROFILE  = contents of the downloaded .PublishSettings file
+name: Build and deploy to Azure
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-azure-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+
+      # Old Visual Studio build output (bin/obj) may be committed; build from a clean state.
+      - name: Remove stale build output
+        run: rm -rf bin obj
+
+      - name: Publish
+        run: dotnet publish KolednaIgra.csproj -c Release -o ${{ github.workspace }}/publish
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: site
+          path: publish
+          retention-days: 7
+
+  deploy:
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ steps.deploy.outputs.webapp-url }}
+    steps:
+      - name: Check Azure settings
+        id: check
+        env:
+          APP_NAME: ${{ vars.AZURE_WEBAPP_NAME }}
+          PROFILE: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+        run: |
+          if [ -z "$APP_NAME" ] || [ -z "$PROFILE" ]; then
+            echo "::warning::Azure is not configured yet (AZURE_WEBAPP_NAME / AZURE_WEBAPP_PUBLISH_PROFILE). Skipping deploy - see DEPLOY.md."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/download-artifact@v5
+        if: steps.check.outputs.ready == 'true'
+        with:
+          name: site
+          path: publish
+
+      - name: Deploy to Azure App Service
+        id: deploy
+        if: steps.check.outputs.ready == 'true'
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ vars.AZURE_WEBAPP_NAME }}
+          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+          package: publish
